@@ -1,6 +1,6 @@
-
-const { Sequelize } = require('sequelize');
-require('dotenv').config();
+import { Sequelize } from "sequelize"
+import {config} from "dotenv";
+config()
 
 const sequelize = new Sequelize(
   process.env.DB_NAME,
@@ -9,16 +9,20 @@ const sequelize = new Sequelize(
   {
     host: process.env.DB_HOST,
     dialect: process.env.DB_DIALECT,
+    port: 5433
   }
 );
 
-const connectDB = async () => {
+export const connectDB = async () => {
   try {
     await sequelize.authenticate();
     console.log('PostgreSQL Connected (Sequelize)');
+    await sequelize.sync({ alter: true });
+
+    console.log("All models synced successfully");
   } catch (error) {
     console.error('DB Error:', error);
   }
 };
 
-module.exports = { sequelize, connectDB };
+export { sequelize };
