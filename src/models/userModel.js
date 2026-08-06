@@ -1,7 +1,7 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../config/db.js";
 
-export const userSchema = sequelize.define(
+export const User = sequelize.define(
     'User',
     {
         id: {
@@ -11,17 +11,35 @@ export const userSchema = sequelize.define(
         },
         name: {
             type: DataTypes.STRING,
+            allowNull: false
         },
         email: {
             type: DataTypes.STRING,
-            unique: true
+            unique: true,
+            allowNull: false
         },
         password: {
-            type: DataTypes.STRING
+            type: DataTypes.STRING,
+            allowNull: false
+        },
+        isActive: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: true,
+            field: 'is_active'
+        },
+        departmentId: {
+            type: DataTypes.INTEGER,
+            allowNull: true,
+            field: 'department_id',
+            references: {
+                model: 'departments',
+                key: 'id'
+            },
+            onDelete: 'SET NULL'
         }
     },
     {
         timestamps: true,
         tableName: "users"
     }
-)
+);

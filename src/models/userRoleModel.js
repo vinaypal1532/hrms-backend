@@ -1,8 +1,8 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../config/db.js";
 
-export const userRoleSchema = sequelize.define(
-    'userRole',
+export const UserRole = sequelize.define(
+    'UserRole',
     {
         id: {
             type: DataTypes.BIGINT,
@@ -11,25 +11,33 @@ export const userRoleSchema = sequelize.define(
         },
         userId: {
             type: DataTypes.BIGINT,
+            allowNull: false,
+            field: 'user_id',
+            references: {
+                model: 'users',
+                key: 'id'
+            },
+            onDelete: 'CASCADE'
         },
         roleId: {
-            type: DataTypes.BIGINT
-        },
-        readAccess: {
-            type: DataTypes.BOOLEAN,
-            defaultValue: false
-        },
-        writeAccess: {
-            type: DataTypes.BOOLEAN,
-            defaultValue: false
-        },
-        deleteAccess: {
-            type: DataTypes.BOOLEAN,
-            defaultValue: false
+            type: DataTypes.BIGINT,
+            allowNull: false,
+            field: 'role_id',
+            references: {
+                model: 'roles',
+                key: 'id'
+            },
+            onDelete: 'CASCADE'
         }
     },
     {
         timestamps: true,
-        tableName: 'userRoles'
+        tableName: 'user_roles',
+        indexes: [
+            {
+                unique: true,
+                fields: ['user_id', 'role_id']
+            }
+        ]
     }
-)
+);

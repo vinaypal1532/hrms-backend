@@ -1,5 +1,5 @@
 import { Sequelize } from "sequelize"
-import {config} from "dotenv";
+import { config } from "dotenv";
 config()
 
 const sequelize = new Sequelize(
@@ -9,7 +9,7 @@ const sequelize = new Sequelize(
   {
     host: process.env.DB_HOST,
     dialect: process.env.DB_DIALECT,
-    port: 5433
+    port: process.env.DB_PORT || 5432
   }
 );
 

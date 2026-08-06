@@ -1,7 +1,7 @@
 {
   "name": "hrms-backend",
   "version": "1.0.0",
-  "description": "",
+  "description": "hrms project",
   "main": "index.js",
   "type": "module",
   "scripts": {

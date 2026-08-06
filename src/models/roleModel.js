@@ -1,7 +1,7 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../config/db.js";
 
-export const roleSchema = sequelize.define(
+export const Role = sequelize.define(
     'Role',
     {
         id: {
@@ -10,11 +10,21 @@ export const roleSchema = sequelize.define(
             primaryKey: true
         },
         name: {
-            type: DataTypes.STRING
+            type: DataTypes.STRING,
+            allowNull: false,
+            unique: true
+        },
+        description: {
+            type: DataTypes.STRING,
+            allowNull: true
+        },
+        status: {
+            type: DataTypes.BOOLEAN,
+            defaultValue: true
         }
     },
     {
         timestamps: true,
         tableName: 'roles'
     }
-)
+);
