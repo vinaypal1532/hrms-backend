@@ -1,5 +1,5 @@
 import bcrypt from "bcrypt";
-import { User, Role, UserRole, Permission, Module } from "../models/associations.js";
+import { User, Role, UserRole, Permission, Module, EmployeeProfile } from "../models/associations.js";
 
 /**
  * GET ALL USERS
@@ -14,6 +14,10 @@ export const getAllUsers = async (req, res) => {
                     as: "roles",
                     through: { attributes: [] },
                     attributes: ["id", "name"]
+                },
+                {
+                    model: EmployeeProfile,
+                    as: "employeeProfile"
                 }
             ],
             order: [["id", "DESC"]],
@@ -32,9 +36,6 @@ export const getAllUsers = async (req, res) => {
     }
 };
 
-/**
- * GET USER BY ID
- */
 export const getUserById = async (req, res) => {
     try {
         const { id } = req.params;
@@ -60,6 +61,10 @@ export const getUserById = async (req, res) => {
                             ]
                         }
                     ]
+                },
+                {
+                    model: EmployeeProfile,
+                    as: "employeeProfile"
                 }
             ],
         });
@@ -112,6 +117,10 @@ export const getProfile = async (req, res) => {
                             ]
                         }
                     ]
+                },
+                {
+                    model: EmployeeProfile,
+                    as: "employeeProfile"
                 }
             ],
         });
@@ -239,6 +248,119 @@ export const updateUser = async (req, res) => {
 };
 
 /**
+ * CREATE USER (admin)
+ */
+export const createUser = async (req, res) => {
+    try {
+        const {
+            name,
+            email,
+            password,
+            phone,
+            alternatePhone,
+            dateOfBirth,
+            gender,
+            bloodGroup,
+            nationality,
+            currentAddress,
+            emergencyContactName,
+            emergencyContactPhone,
+            roleIds = []
+        } = req.body;
+
+        if (!name || !email || !password || !phone) {
+            return res.status(400).json({
+                success: false,
+                message: "Name, email, password and phone are required",
+            });
+        }
+
+        if (roleIds && !Array.isArray(roleIds)) {
+            return res.status(400).json({
+                success: false,
+                message: "roleIds must be an array",
+            });
+        }
+
+        const existingUser = await User.findOne({ where: { email } });
+        if (existingUser) {
+            return res.status(409).json({
+                success: false,
+                message: "Email is already registered",
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const newUser = await User.create({
+            name,
+            email,
+            password: hashedPassword,
+            isActive: true,
+        });
+
+        if (roleIds.length > 0) {
+            const roles = await Role.findAll({ where: { id: roleIds } });
+            if (roles.length !== roleIds.length) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Some role IDs are invalid",
+                });
+            }
+
+            await UserRole.bulkCreate(
+                roleIds.map((roleId) => ({
+                    userId: newUser.id,
+                    roleId,
+                }))
+            );
+        }
+
+        const profileData = {
+            userId: newUser.id,
+            phone,
+            alternatePhone,
+            dateOfBirth,
+            gender,
+            bloodGroup,
+            nationality,
+            currentAddress,
+            emergencyContactName,
+            emergencyContactPhone,
+        };
+
+        await EmployeeProfile.create(profileData);
+
+        const userData = await User.findByPk(newUser.id, {
+            attributes: { exclude: ["password"] },
+            include: [
+                {
+                    model: Role,
+                    as: "roles",
+                    through: { attributes: [] },
+                    attributes: ["id", "name"],
+                },
+                {
+                    model: EmployeeProfile,
+                    as: "employeeProfile"
+                }
+            ]
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "User created successfully",
+            data: userData,
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Failed to create user",
+            error: error.message,
+        });
+    }
+};
+
+/**
  * DELETE USER
  */
 export const deleteUser = async (req, res) => {
@@ -337,3 +459,4 @@ export const assignRoles = async (req, res) => {
         });
     }
 };
+

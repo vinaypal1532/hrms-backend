@@ -15,7 +15,7 @@ const DEFAULT_MODULES = [
     { name: "Hiring", slug: "hiring" },
     { name: "Performance", slug: "performance" },
     { name: "Reports", slug: "reports" },
-    { name: "Department", slug: "department" },
+
     { name: "Settings", slug: "settings" },
     { name: "Client", slug: "client" },
 ];
@@ -51,7 +51,7 @@ const ROLE_PERMISSIONS = {
         hiring: ["create", "read", "update", "delete"],
         performance: ["create", "read", "update", "delete"],
         reports: ["create", "read", "update", "delete"],
-        department: ["create", "read", "update", "delete"],
+      
         client: ["create", "read", "update", "delete"],
         // Exclude settings for regular Admin
     },
@@ -63,25 +63,12 @@ const ROLE_PERMISSIONS = {
         hiring: ["create", "read", "update", "delete"],
         performance: ["create", "read", "update"],
         reports: ["read"],
-        department: ["create", "read", "update", "delete"],
+      
         client: ["create", "read", "update", "delete"],
         settings: ["read"],
     },
-    "Manager": {
-        employees: ["read"],
-        attendance: ["read", "update"],
-        leave: ["read", "update"],
-        performance: ["create", "read", "update"],
-        reports: ["read"],
-        department: ["read"],
-        client: ["read"],
-    },
-    "Hiring Manager": {
-        hiring: ["create", "read", "update", "delete"],
-        employees: ["read"],
-        department: ["read"],
-        reports: ["read"],
-    },
+   
+ 
     "Staff": {
         employees: ["read"],
         attendance: ["read"],
@@ -100,9 +87,14 @@ async function seed() {
     try {
         console.log("🌱 Starting database seed...\n");
 
-        // Sync all models
-        await sequelize.sync({ alter: true });
-        console.log("✅ Database synced\n");
+        // Sync all models only when explicitly requested.
+        // This avoids repeated ALTER operations on MySQL tables that already have multiple indexes.
+        if (process.env.DB_SYNC === 'true') {
+            await sequelize.sync({ alter: true });
+            console.log("✅ Database synced\n");
+        } else {
+            console.log("⚠️ Skipping schema sync in seed. Set DB_SYNC=true to enable alter sync if needed.\n");
+        }
 
         // ── 1. Seed Modules ──
         console.log("📦 Seeding modules...");

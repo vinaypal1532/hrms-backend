@@ -17,7 +17,7 @@
 export const checkPermission = (moduleSlug, action) => {
     return (req, res, next) => {
         try {
-            // req.user is set by authMiddleware
+            // Authentication check
             if (!req.user) {
                 return res.status(401).json({
                     success: false,
@@ -27,16 +27,26 @@ export const checkPermission = (moduleSlug, action) => {
 
             const requiredPermission = `${moduleSlug}:${action}`;
 
-            // Super Admin bypass — users with "Super Admin" role have all permissions
-            if (req.user.roles && req.user.roles.includes("Super Admin")) {
+            // ADMIN / SUPER ADMIN = FULL ACCESS
+            const isAdmin = req.user.roles?.some(
+                (role) =>
+                    role?.toLowerCase() === "admin" ||
+                    role?.toLowerCase() === "super admin"
+            );
+
+            if (isAdmin) {
                 return next();
             }
 
-            // Check if user has the required permission
-            if (req.user.permissions && req.user.permissions.has(requiredPermission)) {
+            // NORMAL USER = CHECK PERMISSION
+            if (
+                req.user.permissions &&
+                req.user.permissions.has(requiredPermission)
+            ) {
                 return next();
             }
 
+            // ACCESS DENIED
             return res.status(403).json({
                 success: false,
                 message: `Access denied. You need '${action}' permission on '${moduleSlug}' module.`,

@@ -2,30 +2,34 @@ import { DataTypes } from "sequelize";
 import { sequelize } from "../config/db.js";
 
 export const Module = sequelize.define(
-    'Module',
+    "Module",
     {
         id: {
             type: DataTypes.BIGINT,
+            primaryKey: true,
             autoIncrement: true,
-            primaryKey: true
         },
+
         name: {
-            type: DataTypes.STRING,
+            type: DataTypes.STRING(100),
             allowNull: false,
-            unique: true
+            unique: true,
         },
+
         slug: {
-            type: DataTypes.STRING,
+            type: DataTypes.STRING(100),
             allowNull: false,
-            unique: true
+            unique: true,
         },
+
         status: {
             type: DataTypes.BOOLEAN,
-            defaultValue: true
-        }
+            allowNull: false,
+            defaultValue: true,
+        },
     },
     {
+        tableName: "modules",
         timestamps: true,
-        tableName: 'modules'
     }
 );

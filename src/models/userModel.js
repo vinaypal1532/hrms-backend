@@ -26,16 +26,6 @@ export const User = sequelize.define(
             type: DataTypes.BOOLEAN,
             defaultValue: true,
             field: 'is_active'
-        },
-        departmentId: {
-            type: DataTypes.INTEGER,
-            allowNull: true,
-            field: 'department_id',
-            references: {
-                model: 'departments',
-                key: 'id'
-            },
-            onDelete: 'SET NULL'
         }
     },
     {
