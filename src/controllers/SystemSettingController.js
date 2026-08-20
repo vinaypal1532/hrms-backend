@@ -306,3 +306,86 @@ export const updateSettings = async (req, res) => {
     });
   }
 };
+
+// ======================================================
+// GET SETTINGS GROUPED BY CATEGORY
+// GET /api/settings/grouped
+// Returns: { company: {...}, attendance: {...}, ... }
+// ======================================================
+
+export const getSettingsGrouped = async (req, res) => {
+  try {
+    const settings = await SystemSetting.findAll({
+      where: { is_active: true },
+      order: [["category", "ASC"], ["sort_order", "ASC"]],
+    });
+
+    const grouped = {};
+    for (const s of settings) {
+      const fmt = formatSetting(s);
+      if (!grouped[fmt.category]) grouped[fmt.category] = {};
+      grouped[fmt.category][fmt.key] = fmt;
+    }
+
+    return res.status(200).json({ success: true, data: grouped });
+  } catch (error) {
+    console.error("Get grouped settings error:", error);
+    return res.status(500).json({ success: false, message: "Failed to retrieve settings" });
+  }
+};
+
+// ======================================================
+// SEED / INITIALIZE DEFAULT SETTINGS
+// POST /api/settings/seed  (admin only)
+// Safe to call multiple times — uses upsert
+// ======================================================
+
+const DEFAULT_SETTINGS = [
+  // ── Company ──
+  { setting_key: "company_name", setting_value: "HRMS Corporation", setting_type: "string", category: "company", label: "Company Name", description: "Legal name of the company", is_editable: true, is_active: true, sort_order: 1 },
+  { setting_key: "company_email", setting_value: "admin@hrms.com", setting_type: "string", category: "company", label: "Company Email", description: "Primary contact email", is_editable: true, is_active: true, sort_order: 2 },
+  { setting_key: "company_phone", setting_value: "+1234567890", setting_type: "string", category: "company", label: "Company Phone", description: "Primary contact phone number", is_editable: true, is_active: true, sort_order: 3 },
+  { setting_key: "company_address", setting_value: "123 Business St, City, State 12345", setting_type: "string", category: "company", label: "Company Address", description: "Registered office address", is_editable: true, is_active: true, sort_order: 4 },
+  // ── Attendance ──
+  { setting_key: "attendance_work_start_time", setting_value: "09:00", setting_type: "time", category: "attendance", label: "Start Time", description: "Official working hours start time (HH:mm)", is_editable: true, is_active: true, sort_order: 1 },
+  { setting_key: "attendance_work_end_time", setting_value: "18:00", setting_type: "time", category: "attendance", label: "End Time", description: "Official working hours end time (HH:mm)", is_editable: true, is_active: true, sort_order: 2 },
+  { setting_key: "leave_sick_days_per_year", setting_value: "10", setting_type: "integer", category: "attendance", label: "Sick Leave (days/year)", description: "Sick leave days per year", is_editable: true, is_active: true, sort_order: 3 },
+  { setting_key: "leave_casual_days_per_year", setting_value: "15", setting_type: "integer", category: "attendance", label: "Casual Leave (days/year)", description: "Casual leave days per year", is_editable: true, is_active: true, sort_order: 4 },
+  { setting_key: "leave_earned_days_per_year", setting_value: "20", setting_type: "integer", category: "attendance", label: "Earned Leave (days/year)", description: "Earned leave days per year", is_editable: true, is_active: true, sort_order: 5 },
+  // ── Notifications ──
+  { setting_key: "notification_email_enabled", setting_value: "true", setting_type: "boolean", category: "notification", label: "Email Notifications", description: "Receive notifications via email", is_editable: true, is_active: true, sort_order: 1 },
+  { setting_key: "notification_sms_enabled", setting_value: "false", setting_type: "boolean", category: "notification", label: "SMS Notifications", description: "Receive notifications via SMS", is_editable: true, is_active: true, sort_order: 2 },
+  { setting_key: "notification_leave_approval_alerts", setting_value: "true", setting_type: "boolean", category: "notification", label: "Leave Approval Alerts", description: "Get notified when leave requests need approval", is_editable: true, is_active: true, sort_order: 3 },
+  { setting_key: "notification_attendance_reminders", setting_value: "true", setting_type: "boolean", category: "notification", label: "Attendance Reminders", description: "Daily attendance check-in reminders", is_editable: true, is_active: true, sort_order: 4 },
+  { setting_key: "notification_payroll_processed", setting_value: "true", setting_type: "boolean", category: "notification", label: "Payroll Processed", description: "Notify when payroll is processed", is_editable: true, is_active: true, sort_order: 5 },
+  // ── Payroll ──
+  { setting_key: "payroll_pf_contribution_rate", setting_value: "12", setting_type: "number", category: "payroll", label: "PF Contribution Rate (%)", description: "Both employer and employee PF contribution rate", is_editable: true, is_active: true, sort_order: 1 },
+  { setting_key: "payroll_tax_slab_basic", setting_value: "10", setting_type: "number", category: "payroll", label: "Tax Slab - Basic (0-50K) %", description: "Tax rate for 0-50K salary", is_editable: true, is_active: true, sort_order: 2 },
+  { setting_key: "payroll_tax_slab_medium", setting_value: "20", setting_type: "number", category: "payroll", label: "Tax Slab - Medium (50K-100K) %", description: "Tax rate for 50K-1L salary", is_editable: true, is_active: true, sort_order: 3 },
+  { setting_key: "payroll_tax_slab_high", setting_value: "30", setting_type: "number", category: "payroll", label: "Tax Slab - High (100K+) %", description: "Tax rate for salary above 1L", is_editable: true, is_active: true, sort_order: 4 },
+];
+
+export const seedDefaultSettings = async (req, res) => {
+  try {
+    let inserted = 0;
+    let skipped = 0;
+
+    for (const row of DEFAULT_SETTINGS) {
+      const [, created] = await SystemSetting.findOrCreate({
+        where: { setting_key: row.setting_key },
+        defaults: row,
+      });
+      created ? inserted++ : skipped++;
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Settings initialized: ${inserted} inserted, ${skipped} already existed.`,
+      inserted,
+      skipped,
+    });
+  } catch (error) {
+    console.error("Seed settings error:", error);
+    return res.status(500).json({ success: false, message: "Failed to seed settings", error: error.message });
+  }
+};

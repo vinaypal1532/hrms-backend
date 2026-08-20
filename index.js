@@ -16,6 +16,11 @@ import permissionRoutes from "./src/routes/permissionRoute.js";
 import dashboardRoutes from "./src/routes/dashboardRoute.js";
 import systemSettingRoutes from "./src/routes/systemSettingRoutes.js";
 import contractRoutes from "./src/routes/contractRoute.js";
+import attendanceRoutes from "./src/routes/attendanceRoute.js";
+import leaveRoutes from "./src/routes/leaveRoute.js";
+import meetingRoutes from "./src/routes/meetingRoute.js";
+import timesheetRoutes from "./src/routes/timesheetRoute.js";
+import deploymentRoutes from "./src/routes/deploymentRoute.js";
 
 
 const app = express();
@@ -31,6 +36,11 @@ app.use("/api/roles", roleRoutes);
 app.use("/api/permissions", permissionRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/settings", systemSettingRoutes);
+app.use("/api/attendance", attendanceRoutes);
+app.use("/api/leaves", leaveRoutes);
+app.use("/api/meetings", meetingRoutes);
+app.use("/api/timesheets", timesheetRoutes);
+app.use("/api/deployments", deploymentRoutes);
 
 // ─── Health check ───
 app.get("/api/health", (req, res) => {

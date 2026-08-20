@@ -6,7 +6,7 @@ export const Contract = sequelize.define(
   {
     id: { type: DataTypes.BIGINT, autoIncrement: true, primaryKey: true },
     contractNumber: { type: DataTypes.STRING, allowNull: false, unique: true, field: "contract_number" },
-    clientId: { type: DataTypes.BIGINT, allowNull: false, field: "client_id" },
+    clientId: { type: DataTypes.INTEGER, allowNull: false, field: "client_id" },
     startDate: { type: DataTypes.DATEONLY, allowNull: false, field: "start_date" },
     endDate: { type: DataTypes.DATEONLY, allowNull: false, field: "end_date" },
     renewalReminderDays: { type: DataTypes.INTEGER, allowNull: true, field: "renewal_reminder_days" },

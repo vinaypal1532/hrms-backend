@@ -1,21 +1,29 @@
 import express from "express";
-import {
-    createDeployment,
-    getAllDeployments,
-    getDeploymentById,
-    updateDeployment,
-    deleteDeployment
-} from "../controllers/DeploymentController.js";
 import { authenticate } from "../middlewares/authMiddleware.js";
 import { checkPermission } from "../middlewares/rbacMiddleware.js";
+import {
+  createDeployment,
+  getAllDeployments,
+  getDeploymentById,
+  getDeploymentsByEmployee,
+  getDeploymentsByClient,
+  updateDeployment,
+  endDeployment,
+  deleteDeployment,
+} from "../controllers/DeploymentController.js";
 
 const router = express.Router();
 
-// Using 'client' module for deployments since it's under the Client section
-router.post("/", authenticate, checkPermission("client", "create"), createDeployment);
-router.get("/", authenticate, checkPermission("client", "read"), getAllDeployments);
-router.get("/:id", authenticate, checkPermission("client", "read"), getDeploymentById);
-router.put("/:id", authenticate, checkPermission("client", "update"), updateDeployment);
-router.delete("/:id", authenticate, checkPermission("client", "delete"), deleteDeployment);
+// CRUD
+router.post("/", authenticate, checkPermission("deployment", "create"), createDeployment);
+router.get("/", authenticate, checkPermission("deployment", "read"), getAllDeployments);
+router.get("/:id", authenticate, checkPermission("deployment", "read"), getDeploymentById);
+router.put("/:id", authenticate, checkPermission("deployment", "update"), updateDeployment);
+router.delete("/:id", authenticate, checkPermission("deployment", "delete"), deleteDeployment);
+
+// Utility routes
+router.get("/employee/:employeeId", authenticate, checkPermission("deployment", "read"), getDeploymentsByEmployee);
+router.get("/client/:clientId", authenticate, checkPermission("deployment", "read"), getDeploymentsByClient);
+router.patch("/:id/end", authenticate, checkPermission("deployment", "update"), endDeployment);
 
 export default router;
